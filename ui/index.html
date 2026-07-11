@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hybrid WORM Document Storage (POC UI)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; line-height: 1.4; }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  h2 { font-size: 1.1rem; margin-top: 32px; border-bottom: 1px solid #8884; padding-bottom: 4px; }
+  .subtitle { color: #888; margin-top: 0; font-size: 0.9rem; }
+  fieldset { border: 1px solid #8884; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; }
+  legend { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: #888; padding: 0 6px; }
+  label { display: block; font-size: 0.85rem; margin: 8px 0 2px; }
+  input[type=text], input[type=file] { width: 100%; padding: 6px 8px; box-sizing: border-box; font-size: 0.9rem; }
+  button { padding: 6px 14px; font-size: 0.9rem; cursor: pointer; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; margin-top: 8px; }
+  th, td { border: 1px solid #8884; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #8881; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 300px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 100px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; }
+  .badge.ok { background: #1a7f4b22; color: #1a7f4b; }
+  .badge.bad { background: #b3261e22; color: #b3261e; }
+  pre { background: #8881; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 0.78rem; }
+  .hint { color: #888; font-size: 0.78rem; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+
+<h1>Hybrid WORM Document Storage</h1>
+<p class="subtitle">POC UI &mdash; MinIO Object Lock (COMPLIANCE) + hash-chained Postgres audit trail. See README.md for the compliance mapping.</p>
+
+<fieldset>
+  <legend>Session</legend>
+  <div class="row">
+    <div>
+      <label for="apiBase">API base URL</label>
+      <input type="text" id="apiBase" value="http://localhost:8000">
+    </div>
+    <div>
+      <label for="actorId">Actor ID (X-Actor-Id &mdash; unauthenticated, POC only)</label>
+      <input type="text" id="actorId" value="amy.client@household1001.example">
+    </div>
+  </div>
+</fieldset>
+
+<h2>1. Upload a document</h2>
+<fieldset>
+  <legend>New document (creates v1)</legend>
+  <label for="uHousehold">Household ID</label>
+  <input type="text" id="uHousehold" value="HH-1001">
+  <label for="uTitle">Title</label>
+  <input type="text" id="uTitle" value="2026 Q1 Account Statement">
+  <label for="uDocType">Document type</label>
+  <input type="text" id="uDocType" value="statement">
+  <label for="uFile">File</label>
+  <input type="file" id="uFile">
+  <button onclick="uploadDocument()">Upload as new document</button>
+  <p class="hint">Sample files are in <code>samples/</code>: acct_statement_2026Q1.pdf, w9_johndoe.pdf, risk_questionnaire.pdf.</p>
+</fieldset>
+
+<h2>2. Household documents</h2>
+<fieldset>
+  <legend>Browse</legend>
+  <label for="lHousehold">Household ID</label>
+  <input type="text" id="lHousehold" value="HH-1001">
+  <button onclick="loadDocuments()">Load documents</button>
+  <div id="documentsOut"></div>
+</fieldset>
+
+<h2>3. Audit trail</h2>
+<fieldset>
+  <legend>Events + integrity</legend>
+  <div class="row">
+    <div>
+      <label for="aHousehold">Filter by household (optional)</label>
+      <input type="text" id="aHousehold" value="HH-1001">
+      <button onclick="loadAuditEvents()">Load audit events</button>
+    </div>
+    <div>
+      <label>&nbsp;</label>
+      <button onclick="verifyChain()">Verify chain integrity</button>
+      <div id="verifyOut"></div>
+    </div>
+  </div>
+  <div id="auditOut"></div>
+</fieldset>
+
+<script src="app.js"></script>
+</body>
+</html>

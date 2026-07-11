@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local environment overrides (copy .env.example instead)
+.env
+
+# pytest / ruff / mypy caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
